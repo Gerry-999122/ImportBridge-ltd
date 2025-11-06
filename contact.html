@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Contact — ImportBridge Ltd</title>
+  <meta name="description" content="Contact ImportBridge Ltd for early access, enquiries and support." />
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">
+      <img src="assets/icons/logo.png" alt="ImportBridge Logo" class="logo" />
+      <div class="brand-text">
+        <h1>ImportBridge Ltd</h1>
+        <p class="tagline">Your Bridge to Smarter Imports</p>
+      </div>
+    </div>
+    <nav class="nav">
+      <a href="index.html#how">How it works</a>
+      <a href="index.html#features">Features</a>
+      <a href="contact.html" class="btn">Contact</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <h2>Contact & Early Access</h2>
+    <p>Use the form below to request early access or send enquiries. We will respond on WhatsApp or email.</p>
+
+    <!-- Contact Form -->
+    <form action="https://formspree.io/f/mldpqgdk" method="POST" data-netlify="true" onsubmit="submitHandlers(event)">
+      <input type="hidden" name="form-name" value="contact us">
+      <p class="hidden"><label>Don't fill this out if you're human: <input name="bot-field" /></label></p>
+
+      <label for="name">Full name</label>
+      <input id="name" name="name" type="text" required />
+
+      <label for="phone">WhatsApp number</label>
+      <input id="phone" name="phone" type="tel" placeholder="+2547XXXXXXXX" required />
+
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" />
+
+      <label for="company">Company (optional)</label>
+      <input id="company" name="company" type="text" />
+
+      <label for="message">Message</label>
+      <textarea id="message" name="message" rows="4" required></textarea>
+
+      <button type="submit" class="submit">Send</button>
+    </form>
+
+    <!-- Paystack Payment Section -->
+    <h3>Make a direct payment:</h3>
+
+    <label for="amount">Amount (KES)</label>
+    <input type="number" id="amount" placeholder="Enter amount" required />
+
+    <button id="payBtn" type="button" class="btn">Make Payment</button>
+
+    <p class="small muted">By submitting you agree to our <a href="privacy.html">Privacy Policy</a>.</p>
+  </main>
+
+  <!-- Paystack Script -->
+  <script src="https://js.paystack.co/v1/inline.js" defer></script>
+  <script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const payBtn = document.getElementById("payBtn");
+
+    if (payBtn) {
+      payBtn.addEventListener("click", function (event) {
+        event.preventDefault();
+
+        const emailField = document.getElementById("email");
+        const amountField = document.getElementById("amount");
+        const email = emailField && emailField.value ? emailField.value : "customer@example.com";
+        const amount = amountField && amountField.value ? parseFloat(amountField.value) : 0;
+
+        if (amount <= 0) {
+          alert("⚠️ Please enter a valid amount before making payment.");
+          return;
+        }
+
+        const handler = PaystackPop.setup({
+          key: "pk_live_cdb96f589054cdd801ab9f0fcf9ce245bacff2f8",
+          email: email,
+          amount: amount * 100,
+          currency: "KES",
+          ref: "IB-" + Date.now(),
+          callback: function (response) {
+            alert("✅ Payment successful! Reference: " + response.reference);
+            window.location.href = "thank-you.html";
+          },
+          onClose: function () {
+            alert("Payment window closed.");
+          }
+        });
+
+        handler.openIframe();
+      });
+    } else {
+      console.error("Paystack button not found in DOM");
+    }
+  });
+  </script>
+
+  <!-- Formspree + Email Handler -->
+  <script>
+    const sheetURL = "https://formspree.io/f/mldpqgdk";
+    const emailAPI = "https://example.com/api/send-email/gerishonnjihia2020@gmail.com";
+
+    async function submitHandlers(e) {
+      e.preventDefault();
+      const form = e.target;
+      const fd = new FormData(form);
+      const data = Object.fromEntries(fd.entries());
+
+      try {
+        await fetch(sheetURL, {
+          method: "POST",
+          body: JSON.stringify(data),
+          headers: { "Content-Type": "application/json" },
+        });
+      } catch (err) {
+        console.warn("Sheet post failed:", err);
+      }
+
+      try {
+        await fetch(emailAPI, {
+          method: "POST",
+          body: JSON.stringify({ to: "gerishonnjihia2020@gmail.com", subject: "New ImportBridge enquiry", body: data }),
+          headers: { "Content-Type": "application/json" },
+        });
+      } catch (err) {
+        console.warn("Email API post failed:", err);
+      }
+
+      form.submit();
+    }
+  </script>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>&copy; 2025 ImportBridge Ltd. Contact: <a href="mailto:gerishonnjihia2020@gmail.com">gerishonnjihia2020@gmail.com</a></p>
+    </div>
+  </footer>
+</body>
+</html>
